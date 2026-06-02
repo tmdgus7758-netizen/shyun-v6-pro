@@ -1,0 +1,1 @@
+무료: index.html 사용. API: Netlify 업로드 후 Environment variables에 OPENAI_API_KEY 추가.

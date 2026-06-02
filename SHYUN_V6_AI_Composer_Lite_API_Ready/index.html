@@ -1,0 +1,72 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><title>S·HYUN V6 AI Composer Lite</title>
+<style>
+body{margin:0;background:#0f1115;color:#f4efe6;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif}.wrap{max-width:1100px;margin:auto;padding:14px}h1{color:#d9b66f}.card{background:#171b22;border:1px solid #2a2f3a;border-radius:16px;padding:14px;margin:12px 0}label{display:block;margin:10px 0 5px;color:#ead9b8;font-weight:800}input,select,textarea{width:100%;box-sizing:border-box;background:#0f131a;color:#f4efe6;border:1px solid #333b48;border-radius:10px;padding:11px;font-size:15px}textarea{min-height:90px}button{width:100%;margin:5px 0;padding:12px;border:0;border-radius:10px;background:#d9b66f;color:#17130e;font-weight:900}.b{background:#8fb7ff}.g{background:#7fbf8a}.d{background:#2a3140;color:#fff}.r{background:#5a2430;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.out{white-space:pre-wrap;background:#080a0d;border:1px solid #323845;border-radius:12px;padding:12px;min-height:130px;line-height:1.5}.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;position:sticky;top:0;background:#0f1115;padding:8px 0;z-index:10}.tabs button{font-size:12px;padding:10px 4px}.tab{display:none}.active{display:block}.notice{padding:10px;border-radius:10px;background:#102118;border:1px solid #2d7a43;color:#d8ffe0}.warn{background:#2a1518;border-color:#6b2a36;color:#ffd3d3}@media(max-width:800px){.grid{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(3,1fr)}.row3{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>👑 S·HYUN V6 AI Composer Lite</h1>
+<p>무료 모드 + API 준비형. API 키는 코드에 넣지 않고 Netlify 환경변수에 넣는 방식입니다.</p>
+<div class="tabs"><button onclick="tab('song')">Song</button><button onclick="tab('free')">무료</button><button onclick="tab('api')">API</button><button onclick="tab('out')">출력</button><button onclick="tab('db')">DB</button><button onclick="tab('help')">Help</button></div>
+
+<div id="song" class="tab active">
+<div id="dup" class="notice">중복 검사 대기</div>
+<div class="grid"><div class="card">
+<h2>곡 정보</h2>
+<label>장르</label><select id="genre" onchange="syncGenre();refresh()"><option>🌿 치유 발라드</option><option>💔 후회 록발라드</option><option>🌙 그리움 발라드</option><option>🎸 절규 록발라드</option><option>🎙️ 고음 발라드</option><option>🎬 OST 발라드</option><option>🎤 R&B 발라드</option><option>🎵 트로트 발라드</option><option>🏔️ 국악 발라드</option><option>⚔️ 국악 록발라드</option></select>
+<label>제목</label><input id="title" value="바람의 손길" oninput="refresh()">
+<div class="row"><button class="b" onclick="randTitle()">제목 랜덤</button><button class="d" onclick="makeSets()">세트 추천</button></div>
+<label>카테고리</label><select id="category" onchange="refresh()"><option>🌿 치유 시리즈</option><option>💔 후회 시리즈</option><option>🌙 그리움 시리즈</option><option>🚶 인생 시리즈</option><option>☀️ 희망 시리즈</option></select>
+<label>핵심 메시지</label><textarea id="message" oninput="refresh()">아픈 마음도 천천히 걷다 보면 조금씩 가벼워진다</textarea>
+<label>핵심 사건</label><textarea id="event" oninput="refresh()">숲길을 혼자 산책하며 바람을 맞는 순간</textarea>
+<label>가창 감정</label><textarea id="vocal" oninput="refresh()">진심 어린 록발라드 에너지, 따뜻하고 절제된 고조</textarea>
+<label>분위기</label><textarea id="mood" oninput="refresh()">위에서 위로하는 노래가 아니라, 나도 아팠지만 함께 걷자는 노래</textarea>
+<label>조회수</label><input id="views" type="number">
+<div class="row"><button onclick="randomAll()">전체 랜덤</button><button class="g" onclick="saveSong()">저장</button></div>
+</div><div class="card"><h2>중복 방지</h2><div id="dupDetail" class="out"></div><h2>추천 세트</h2><div id="sets" class="out"></div><button onclick="applySet()">첫 세트 적용</button></div></div></div>
+
+<div id="free" class="tab"><div class="card"><h2>무료 모드</h2><div class="row3"><button onclick="freePrompt('lyrics')">가사</button><button onclick="freePrompt('package')">패키지</button><button onclick="freePrompt('storyboard')">스토리보드</button></div><div id="freeOut" class="out"></div><button onclick="copy('freeOut')">복사</button></div></div>
+
+<div id="api" class="tab"><div class="card"><h2>API 모드</h2><p>Netlify 환경변수 OPENAI_API_KEY 설정 후 사용.</p><label>모델</label><select id="model"><option>gpt-4.1-mini</option><option>gpt-4.1</option><option>gpt-4o-mini</option></select><div class="row3"><button class="g" onclick="apiGen('lyrics')">가사 생성</button><button class="g" onclick="apiGen('package')">패키지 생성</button><button class="g" onclick="apiGen('storyboard')">스토리보드</button></div><div id="apiOut" class="out"></div><button onclick="copy('apiOut')">API 결과 복사</button></div></div>
+
+<div id="out" class="tab"><div class="grid"><div class="card"><h2>전체 프롬프트</h2><div id="mainOut" class="out"></div><button onclick="copy('mainOut')">복사</button></div><div class="card"><h2>수노 스타일</h2><div id="styleOut" class="out"></div><button onclick="copy('styleOut')">복사</button></div><div class="card"><h2>썸네일</h2><div id="thumbOut" class="out"></div><button onclick="copy('thumbOut')">복사</button></div><div class="card"><h2>스토리 패키지</h2><div id="storyOut" class="out"></div><button onclick="copy('storyOut')">복사</button></div></div></div>
+
+<div id="db" class="tab"><div class="grid"><div class="card"><h2>저장곡 DB</h2><input id="search" placeholder="검색" oninput="renderDB()"><select id="sort" onchange="renderDB()"><option>최신순</option><option>조회수순</option><option>제목순</option></select><div id="list" class="out"></div><button onclick="exportData()">백업</button><button class="r" onclick="clearData()">삭제</button><textarea id="importBox"></textarea><button class="d" onclick="importData()">불러오기</button></div><div class="card"><h2>분석</h2><div id="analysis" class="out"></div></div></div></div>
+
+<div id="help" class="tab"><div class="card"><h2>사용법</h2><div class="out">무료 모드: 프롬프트 복사 → ChatGPT에 붙여넣기.
+API 모드: Netlify에 업로드 → 환경변수 OPENAI_API_KEY 추가 → 버튼으로 생성.
+
+중복 방지 엔진은 저장곡 DB를 기준으로 제목/사건/메시지 유사도를 검사합니다.</div></div></div>
+</div>
+<script>
+const KEY='shyun_v6_songs';
+const banks={
+"🌿 치유 발라드":{p:["숲길","산책로","햇살 든 방","새벽 숲"],o:["바람","운동화","나뭇잎","햇살"],f:["회복","쉼","작은 위로","조용한 희망"],m:["회복은 달리기가 아니라 산책이다","오늘 하루 버틴 것만으로 충분하다"],mo:["숲은 서두르지 않는 법으로 사람을 살린다","바람은 대답하지 않지만 어깨를 지나가며 위로한다"]},
+"💔 후회 록발라드":{p:["비 오는 횡단보도","문 닫은 꽃집","마지막 버스정류장","빈 카페"],o:["식어버린 종이컵","편지","부재중 전화","젖은 우산"],f:["늦은 사과","사랑보다 늦은 말","남겨진 후회"],m:["사랑보다 먼저 해야 했던 말이 있다","마음은 전해야 남는다"],mo:["상처는 문장이 되어 오래 몸 안에 남는다"]},
+"🌙 그리움 발라드":{p:["비 오는 창가","오래된 카페","버스 창가","새벽 방"],o:["사진","커피잔","문자","편지"],f:["그리움","늦은 안부","남겨진 이름"],m:["어떤 사람은 평생이 된다","잊는 것이 아니라 품고 살아가는 날도 있다"],mo:["오래된 사진은 지나간 내가 아직 나를 기다리는 창문이다"]},
+"🎸 절규 록발라드":{p:["무너진 무대","빈 객석","꺼진 조명","마지막 공연장"],o:["낡은 마이크","찢어진 편지","깨진 약속"],f:["형벌 같은 사랑","끝내 부르지 못한 이름","폭발하는 후회"],m:["끝까지 참은 마음은 결국 노래가 된다"],mo:["무대가 꺼진 뒤에도 마음은 한동안 노래한다"]},
+"🎙️ 고음 발라드":{p:["높은 옥상","겨울 하늘","텅 빈 거리"],o:["마지막 숨","흰 입김","목소리"],f:["참아낸 눈물","터져버린 고백"],m:["사람은 울지 않으려 할수록 더 크게 운다"],mo:["목소리는 닿지 못한 마음의 마지막 길이다"]},
+"🎬 OST 발라드":{p:["눈 내린 거리","긴 터널","기차역"],o:["티켓","스카프","시계"],f:["운명","재회","엇갈림"],m:["끝난 줄 알았던 시간이 다시 시작되기도 한다"],mo:["끝난 장면도 마음속에서는 다시 재생된다"]},
+"🎤 R&B 발라드":{p:["새벽 도시","네온사인 아래","심야 드라이브"],o:["부재중 전화","답장","향수"],f:["느린 기다림","짙은 그리움"],m:["기다림은 때로 가장 조용한 고백이다"],mo:["답장은 오지 않았지만 화면은 오래 켜져 있었다"]},
+"🎵 트로트 발라드":{p:["포장마차","고향길","시장 골목"],o:["막걸리","술잔","밥상"],f:["정","인생길","웃음과 눈물"],m:["인생은 넘어져도 다시 웃는 것이다"],mo:["포장마차 불빛은 인생의 눈물을 잠시 데워준다"]},
+"🏔️ 국악 발라드":{p:["대나무 숲","산사","한옥 마당"],o:["해금","가야금","대금"],f:["한","그리움","오래된 숨"],m:["한은 울음이 아니라 버텨낸 시간이다"],mo:["바람이 지나간 자리에 소리만 남는다"]},
+"⚔️ 국악 록발라드":{p:["달빛 전장","불 꺼진 성문","폭풍 속 산길"],o:["검","해금","불꽃"],f:["운명","처절한 다짐"],m:["운명은 피하는 것이 아니라 견디는 것이다"],mo:["북소리는 심장보다 먼저 울었다"]}
+};
+function E(id){return document.getElementById(id)} function V(id){return E(id).value.trim()} function pick(a){return a[Math.floor(Math.random()*a.length)]} function bank(){return banks[V('genre')]||banks["🌿 치유 발라드"]} function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));E(id).classList.add('active')}
+function get(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}} function set(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function cur(){return {title:V('title'),genre:V('genre'),category:V('category'),message:V('message'),event:V('event'),vocal:V('vocal'),mood:V('mood'),views:+V('views')||0,date:new Date().toISOString().slice(0,10)}}
+function norm(s){return(s||'').replace(/[〈〉<>《》「」『』\s]/g,'').toLowerCase()} function sim(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a==b)return 100;let A=new Set(a.split('')),B=new Set(b.split(''));let i=[...A].filter(x=>B.has(x)).length,u=new Set([...A,...B]).size;return Math.round(i/u*100)}
+function dup(){let c=cur(), all=get(), mt=0,me=0,mm=0;all.forEach(s=>{mt=Math.max(mt,sim(c.title,s.title));me=Math.max(me,sim(c.event,s.event));mm=Math.max(mm,sim(c.message,s.message))});let d=Math.max(mt,me,mm);E('dup').className=d>=70?'notice warn':'notice';E('dup').textContent=`중복률 ${d}% / 제목 ${mt}% / 사건 ${me}% / 메시지 ${mm}%`;E('dupDetail').textContent=E('dup').textContent+"\n저장곡 DB 기준 검사입니다."}
+function titleCand(){let b=bank();return `${pick([pick(b.p),pick(b.o),pick(b.f)])}의 ${pick([pick(b.f),pick(b.o),'시간','노래','계절'])}`} function eventCand(){let b=bank();return `${pick(b.p)}에서 ${pick(b.o)} 때문에 ${pick(b.f)}을/를 마주하는 순간`}
+function randTitle(){E('title').value=titleCand();refresh()} function randomAll(){let b=bank();E('title').value=titleCand();E('event').value=eventCand();E('message').value=pick(b.m);E('mood').value=pick(b.mo);refresh()}
+function makeSets(){let out=[];for(let i=0;i<10;i++){let b=bank();out.push(`${i+1}. 제목: ${titleCand()}\n사건: ${eventCand()}\n메시지: ${pick(b.m)}\n분위기: ${pick(b.mo)}`)}E('sets').textContent=out.join('\n\n')} function applySet(){let t=E('sets').textContent;let a=(t.match(/제목: (.+)/)||[])[1],b=(t.match(/사건: (.+)/)||[])[1],c=(t.match(/메시지: (.+)/)||[])[1],d=(t.match(/분위기: (.+)/)||[])[1];if(a)E('title').value=a;if(b)E('event').value=b;if(c)E('message').value=c;if(d)E('mood').value=d;refresh()}
+function syncGenre(){let g=V('genre');if(g.includes('치유'))E('category').value='🌿 치유 시리즈';else if(g.includes('후회')||g.includes('절규'))E('category').value='💔 후회 시리즈';else if(g.includes('그리움')||g.includes('R&B'))E('category').value='🌙 그리움 시리즈';else if(g.includes('국악')||g.includes('트로트'))E('category').value='🚶 인생 시리즈'}
+function avoid(){let used=get().slice(0,50).map(s=>`- ${s.title} / ${s.event} / ${s.message}`).join('\n');return `중복 방지 지시:\n아래 기존 곡들과 제목, 사건, 메시지, 후렴 표현이 겹치지 않게 써줘.\n${used||'저장곡 없음'}`}
+function basePrompt(){let c=cur();return `제목: 〈${c.title}〉\n카테고리: ${c.category}\n장르: ${c.genre}\n핵심 메시지: "${c.message}"\n사건: ${c.event}\n가창 감정: ${c.vocal}\n분위기: ${c.mood}\n\n${avoid()}`}
+function freePrompt(type){let task=type=='lyrics'?'완성형 가사를 만들어줘. 구조: Verse/Pre/Chorus/Verse2/Bridge/Final Chorus/Outro.':type=='package'?'한영 유튜브 제목, 설명, 태그, 고정댓글, 썸네일 문구를 만들어줘.':'가사 영상용 스토리보드, 장면, 배경 이미지 프롬프트, 카메라 움직임을 만들어줘.';E('freeOut').textContent=basePrompt()+"\n\n"+task}
+function refresh(){let c=cur();let style=`${c.genre}, authentic Korean emotion, memorable hook`;E('styleOut').textContent=style;E('mainOut').textContent=basePrompt()+"\n\nV5 Lite 적용\nS·HYUN V6 AI Composer Lite 적용\n사건 50% + 인생 감정 30% + 여백 20%\n중복 표현 금지.";E('thumbOut').textContent=`V5 Thumbnail System 적용. 세로형 9:16. 실사 뮤비 포스터 스타일.\n제목: 〈${c.title}〉\n사건: ${c.event}\n메시지: ${c.message}`;E('storyOut').textContent=`V5 Story Package 적용.\n제목: 〈${c.title}〉\n사건: ${c.event}\n메시지: ${c.message}\n한영 제목, 설명, 태그, 고정댓글.`;dup();renderDB()}
+async function apiGen(type){E('apiOut').textContent='생성 중...';try{let r=await fetch('/.netlify/functions/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,model:V('model'),data:cur(),avoidance:avoid()})});let j=await r.json();if(!r.ok)throw new Error(j.error||'API 오류');E('apiOut').textContent=j.text}catch(e){E('apiOut').textContent='API 연결 실패: '+e.message+'\n무료 모드를 사용하세요.'}}
+function saveSong(){let a=get();a.unshift(cur());set(a);refresh();alert('저장 완료')}
+function renderDB(){let q=V('search').toLowerCase(),a=get();if(q)a=a.filter(s=>(s.title+s.genre+s.category+s.event+s.message).toLowerCase().includes(q));if(V('sort')=='조회수순')a.sort((x,y)=>(y.views||0)-(x.views||0));if(V('sort')=='제목순')a.sort((x,y)=>(x.title||'').localeCompare(y.title||''));E('list').innerHTML=a.map((s,i)=>`<div onclick='load(${i})'><b>${i+1}. ${s.title}</b> · ${s.views||0}회<br>${s.genre}<br>${s.event}</div><hr>`).join('')||'저장곡 없음';E('analysis').textContent=`저장곡: ${a.length}곡\n평균 조회수: ${a.length?Math.round(a.reduce((x,s)=>x+(s.views||0),0)/a.length):0}회`}
+function load(i){let s=get()[i];['title','genre','category','message','event','vocal','mood','views'].forEach(k=>{if(E(k))E(k).value=s[k]||''});refresh();tab('song')}
+function exportData(){E('importBox').value=JSON.stringify(get(),null,2)} function importData(){try{set(JSON.parse(V('importBox')));refresh()}catch(e){alert('형식 오류')}} function clearData(){if(confirm('삭제?')){localStorage.removeItem(KEY);refresh()}}
+function copy(id){navigator.clipboard.writeText(E(id).textContent).then(()=>alert('복사 완료')).catch(()=>prompt('복사하세요',E(id).textContent))}
+makeSets();refresh();
+</script></body></html>
